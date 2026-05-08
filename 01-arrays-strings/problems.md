@@ -2618,4 +2618,1249 @@ def isScramble(s1: str, s2: str) -> bool:
 
 ---
 
-*专题 1 补充完成，共 42 题*
+## 38. 多数元素 ⭐⭐
+
+**LeetCode 169 | Easy | 摩尔投票**
+
+### 题目描述
+
+给定一个大小为 n 的数组 `nums`，返回其中的多数元素。多数元素是指在数组中出现次数大于 ⌊ n/2 ⌋ 的元素。
+
+题目数据保证一定存在多数元素。
+
+**示例**：
+```
+输入: nums = [3,2,3]
+输出: 3
+
+输入: nums = [2,2,1,1,1,2,2]
+输出: 2
+```
+
+### 思路分析
+
+**方法一：哈希表计数**
+- 统计每个元素出现次数，返回超过 n/2 的元素
+- 时间 O(n)，空间 O(n)
+
+**方法二：摩尔投票算法（最优）**
+- 维护一个候选者 `candidate` 和计数器 `count`
+- 遍历数组：如果 `count == 0`，将当前元素设为候选者；如果当前元素等于候选者，`count++`，否则 `count--`
+- 核心思想：多数元素的数量超过其他所有元素之和，所以最终候选者一定是多数元素
+- 时间 O(n)，空间 O(1)
+- ✅ 面试标准答案
+
+### 代码实现
+
+**Python**：
+```python
+def majorityElement(nums: list[int]) -> int:
+    candidate = None
+    count = 0
+    for num in nums:
+        if count == 0:
+            candidate = num
+        count += 1 if num == candidate else -1
+    return candidate
+```
+
+**Java**：
+```java
+public int majorityElement(int[] nums) {
+    int candidate = 0, count = 0;
+    for (int num : nums) {
+        if (count == 0) {
+            candidate = num;
+        }
+        count += (num == candidate) ? 1 : -1;
+    }
+    return candidate;
+}
+```
+
+**C++**：
+```cpp
+int majorityElement(vector<int>& nums) {
+    int candidate = 0, count = 0;
+    for (int num : nums) {
+        if (count == 0) {
+            candidate = num;
+        }
+        count += (num == candidate) ? 1 : -1;
+    }
+    return candidate;
+}
+```
+
+### 复杂度
+- 时间：O(n) — 一次遍历
+- 空间：O(1) — 仅两个变量
+
+### 面试追问
+1. 如果存在多个众数（出现次数 > n/3）？→ 扩展摩尔投票，维护两个候选者
+2. 如果数据不能保证一定存在多数元素？→ 第二次遍历验证候选者的出现次数
+
+---
+
+## 39. 缺失的第一个正数 ⭐⭐⭐
+
+**LeetCode 41 | Hard | 桶排序/哈希**
+
+### 题目描述
+
+给你一个未排序的整数数组 `nums`，请你找出其中没有出现的最小的正整数。
+
+请你实现时间复杂度为 O(n) 并且只使用常数级别额外空间的解决方案。
+
+**示例**：
+```
+输入: nums = [1,2,0]
+输出: 3
+
+输入: nums = [3,4,-1,1]
+输出: 2
+
+输入: nums = [7,8,9,11,12]
+输出: 1
+```
+
+### 思路分析
+
+**核心观察**：长度为 n 的数组，缺失的第一个正数一定在 [1, n+1] 范围内。
+
+**方法：原地哈希（桶排序思想）**
+- 将每个正数 x 放到索引 x-1 的位置上（即 nums[x-1] = x）
+- 遍历数组，如果 nums[i] != i+1，则 i+1 就是答案
+- 如果全部匹配，答案是 n+1
+- 关键：交换时确保目标位置的值正确，避免死循环
+- 时间 O(n)，空间 O(1)
+
+### 代码实现
+
+**Python**：
+```python
+def firstMissingPositive(nums: list[int]) -> int:
+    n = len(nums)
+    for i in range(n):
+        while 1 <= nums[i] <= n and nums[nums[i] - 1] != nums[i]:
+            nums[nums[i] - 1], nums[i] = nums[i], nums[nums[i] - 1]
+    for i in range(n):
+        if nums[i] != i + 1:
+            return i + 1
+    return n + 1
+```
+
+**Java**：
+```java
+public int firstMissingPositive(int[] nums) {
+    int n = nums.length;
+    for (int i = 0; i < n; i++) {
+        while (nums[i] > 0 && nums[i] <= n && nums[nums[i] - 1] != nums[i]) {
+            int temp = nums[nums[i] - 1];
+            nums[nums[i] - 1] = nums[i];
+            nums[i] = temp;
+        }
+    }
+    for (int i = 0; i < n; i++) {
+        if (nums[i] != i + 1) {
+            return i + 1;
+        }
+    }
+    return n + 1;
+}
+```
+
+**C++**：
+```cpp
+int firstMissingPositive(vector<int>& nums) {
+    int n = nums.size();
+    for (int i = 0; i < n; i++) {
+        while (nums[i] > 0 && nums[i] <= n && nums[nums[i] - 1] != nums[i]) {
+            swap(nums[nums[i] - 1], nums[i]);
+        }
+    }
+    for (int i = 0; i < n; i++) {
+        if (nums[i] != i + 1) {
+            return i + 1;
+        }
+    }
+    return n + 1;
+}
+```
+
+### 复杂度
+- 时间：O(n) — 每个元素最多被交换一次到正确位置
+- 空间：O(1) — 原地修改
+
+### 面试追问
+1. 如果不要求 O(1) 空间？→ 用哈希表或布尔数组标记
+2. 为什么 while 条件需要 `nums[nums[i]-1] != nums[i]`？→ 防止相同元素导致死循环
+
+---
+
+## 40. 最长连续序列 ⭐⭐⭐
+
+**LeetCode 128 | Medium | 哈希**
+
+### 题目描述
+
+给定一个未排序的整数数组 `nums`，找出数字连续的最长序列（不要求序列元素在原数组中连续）的长度。
+
+请你设计并实现时间复杂度为 O(n) 的算法解决此问题。
+
+**示例**：
+```
+输入: nums = [100,4,200,1,3,2]
+输出: 4
+解释: 最长数字连续序列是 [1, 2, 3, 4]，长度为 4。
+
+输入: nums = [0,3,7,2,5,8,4,6,0,1]
+输出: 9
+```
+
+### 思路分析
+
+**方法：哈希集合 + 智能搜索**
+- 将所有数字放入哈希集合，实现 O(1) 查找
+- 对于每个数字 x，只有当 x-1 不在集合中时，才从 x 开始向后搜索连续序列
+- 这样每个数字最多被访问两次（一次作为起点检查，一次作为序列成员）
+- 时间 O(n)，空间 O(n)
+
+**关键优化**：只从序列的起点（即 x-1 不存在）开始搜索，避免重复计算。
+
+### 代码实现
+
+**Python**：
+```python
+def longestConsecutive(nums: list[int]) -> int:
+    num_set = set(nums)
+    max_len = 0
+    for num in num_set:
+        if num - 1 not in num_set:
+            current = num
+            length = 1
+            while current + 1 in num_set:
+                current += 1
+                length += 1
+            max_len = max(max_len, length)
+    return max_len
+```
+
+**Java**：
+```java
+public int longestConsecutive(int[] nums) {
+    Set<Integer> numSet = new HashSet<>();
+    for (int num : nums) {
+        numSet.add(num);
+    }
+    int maxLen = 0;
+    for (int num : numSet) {
+        if (!numSet.contains(num - 1)) {
+            int current = num;
+            int length = 1;
+            while (numSet.contains(current + 1)) {
+                current++;
+                length++;
+            }
+            maxLen = Math.max(maxLen, length);
+        }
+    }
+    return maxLen;
+}
+```
+
+**C++**：
+```cpp
+int longestConsecutive(vector<int>& nums) {
+    unordered_set<int> numSet(nums.begin(), nums.end());
+    int maxLen = 0;
+    for (int num : numSet) {
+        if (numSet.find(num - 1) == numSet.end()) {
+            int current = num;
+            int length = 1;
+            while (numSet.count(current + 1)) {
+                current++;
+                length++;
+            }
+            maxLen = max(maxLen, length);
+        }
+    }
+    return maxLen;
+}
+```
+
+### 复杂度
+- 时间：O(n) — 每个元素最多被访问两次
+- 空间：O(n) — 哈希集合存储
+
+### 面试追问
+1. 如果允许 O(n log n) 时间？→ 先排序再找最长连续段
+2. 如何返回最长序列的具体元素？→ 记录最长序列的起点和长度
+
+---
+
+## 41. 旋转数组 ⭐⭐
+
+**LeetCode 189 | Medium | 数组**
+
+### 题目描述
+
+给定一个整数数组 `nums`，将数组中的元素向右轮转 k 个位置，其中 k 是非负数。
+
+**示例**：
+```
+输入: nums = [1,2,3,4,5,6,7], k = 3
+输出: [5,6,7,1,2,3,7]
+
+输入: nums = [-1,-107,3,99], k = 2
+输出: [3,99,-1,-107]
+```
+
+### 思路分析
+
+**方法一：额外数组**
+- 创建新数组，将每个元素放到 `(i + k) % n` 的位置
+- 时间 O(n)，空间 O(n)
+
+**方法二：三次翻转（最优）**
+- 整体翻转数组
+- 翻转前 k 个元素
+- 翻转后 n-k 个元素
+- 例如：`[1,2,3,4,5,6,7]` k=3
+  - 整体翻转 → `[7,6,5,4,3,2,1]`
+  - 前3个翻转 → `[5,6,7,4,3,2,1]`
+  - 后4个翻转 → `[5,6,7,1,2,3,4]` ✅
+- 时间 O(n)，空间 O(1)
+- ✅ 面试标准答案
+
+**方法三：环状替换**
+- 每个元素直接放到目标位置，用临时变量保存被覆盖的值
+- 注意处理 gcd(n,k) > 1 的情况
+
+### 代码实现
+
+**Python**：
+```python
+def rotate(nums: list[int], k: int) -> None:
+    n = len(nums)
+    k %= n
+    nums.reverse()
+    nums[:k] = reversed(nums[:k])
+    nums[k:] = reversed(nums[k:])
+```
+
+**Java**：
+```java
+public void rotate(int[] nums, int k) {
+    int n = nums.length;
+    k %= n;
+    reverse(nums, 0, n - 1);
+    reverse(nums, 0, k - 1);
+    reverse(nums, k, n - 1);
+}
+
+private void reverse(int[] nums, int start, int end) {
+    while (start < end) {
+        int temp = nums[start];
+        nums[start] = nums[end];
+        nums[end] = temp;
+        start++;
+        end--;
+    }
+}
+```
+
+**C++**：
+```cpp
+void rotate(vector<int>& nums, int k) {
+    int n = nums.size();
+    k %= n;
+    reverse(nums.begin(), nums.end());
+    reverse(nums.begin(), nums.begin() + k);
+    reverse(nums.begin() + k, nums.end());
+}
+```
+
+### 复杂度
+- 时间：O(n) — 三次翻转共 n 次交换
+- 空间：O(1) — 原地修改
+
+### 面试追问
+1. k 可能大于 n 怎么办？→ 先取模 `k %= n`
+2. 环状替换如何实现？→ 从索引 0 开始，依次将元素放到目标位置，遇到已访问的起点时换下一个起点
+
+---
+
+## 42. 存在重复元素 ⭐⭐
+
+**LeetCode 217 | Easy | 哈希/排序**
+
+### 题目描述
+
+给你一个整数数组 `nums`。如果任一值在数组中出现至少两次，返回 `true`；如果数组中每个元素互不相同，返回 `false`。
+
+**示例**：
+```
+输入: nums = [1,2,3,1]
+输出: true
+
+输入: nums = [1,2,3,4]
+输出: false
+
+输入: nums = [1,1,1,3,3,4,3,2,4,2]
+输出: true
+```
+
+### 思路分析
+
+**方法一：哈希集合（最优）**
+- 遍历数组，检查元素是否已在集合中
+- 存在 → 返回 true；不存在 → 加入集合
+- 时间 O(n)，空间 O(n)
+- ✅ 面试推荐
+
+**方法二：排序**
+- 先排序，然后检查相邻元素是否相等
+- 时间 O(n log n)，空间 O(1) 或 O(n)（取决于排序实现）
+
+### 代码实现
+
+**Python**：
+```python
+def containsDuplicate(nums: list[int]) -> bool:
+    return len(nums) != len(set(nums))
+```
+
+**Java**：
+```java
+public boolean containsDuplicate(int[] nums) {
+    Set<Integer> seen = new HashSet<>();
+    for (int num : nums) {
+        if (!seen.add(num)) {
+            return true;
+        }
+    }
+    return false;
+}
+```
+
+**C++**：
+```cpp
+bool containsDuplicate(vector<int>& nums) {
+    unordered_set<int> seen;
+    for (int num : nums) {
+        if (!seen.insert(num).second) {
+            return true;
+        }
+    }
+    return false;
+}
+```
+
+### 复杂度
+- 时间：O(n) — 一次遍历
+- 空间：O(n) — 哈希集合
+
+### 面试追问
+1. 如果数组很大但内存有限？→ 先排序（外部排序），然后检查相邻元素
+2. Python 一行解法 `len(set(nums)) != len(nums)` 的底层原理？→ set 去重，比较长度
+
+---
+
+## 43. Contains Duplicate II ⭐⭐
+
+**LeetCode 219 | Easy | 滑动窗口**
+
+### 题目描述
+
+给你一个整数数组 `nums` 和一个整数 `k`，判断是否存在两个不同的索引 `i` 和 `j`，满足 `nums[i] == nums[j]` 且 `abs(i - j) <= k`。如果存在，返回 `true`；否则，返回 `false`。
+
+**示例**：
+```
+输入: nums = [1,2,3,1], k = 3
+输出: true
+
+输入: nums = [1,0,1,1], k = 1
+输出: true
+
+输入: nums = [1,2,3,1,2,3], k = 2
+输出: false
+```
+
+### 思路分析
+
+**方法：滑动窗口 + 哈希集合**
+- 维护一个大小为 k 的滑动窗口
+- 遍历数组，检查当前元素是否在窗口集合中
+- 如果存在 → 返回 true
+- 将当前元素加入窗口，如果窗口大小超过 k，移除最左边的元素
+- 时间 O(n)，空间 O(min(n, k))
+
+### 代码实现
+
+**Python**：
+```python
+def containsNearbyDuplicate(nums: list[int], k: int) -> bool:
+    window = set()
+    for i, num in enumerate(nums):
+        if num in window:
+            return True
+        window.add(num)
+        if len(window) > k:
+            window.remove(nums[i - k])
+    return False
+```
+
+**Java**：
+```java
+public boolean containsNearbyDuplicate(int[] nums, int k) {
+    Set<Integer> window = new HashSet<>();
+    for (int i = 0; i < nums.length; i++) {
+        if (!window.add(nums[i])) {
+            return true;
+        }
+        if (window.size() > k) {
+            window.remove(nums[i - k]);
+        }
+    }
+    return false;
+}
+```
+
+**C++**：
+```cpp
+bool containsNearbyDuplicate(vector<int>& nums, int k) {
+    unordered_set<int> window;
+    for (int i = 0; i < nums.size(); i++) {
+        if (!window.insert(nums[i]).second) {
+            return true;
+        }
+        if (window.size() > k) {
+            window.erase(nums[i - k]);
+        }
+    }
+    return false;
+}
+```
+
+### 复杂度
+- 时间：O(n) — 一次遍历
+- 空间：O(min(n, k)) — 滑动窗口最多 k 个元素
+
+### 面试追问
+1. 如果 k 很大（接近 n）？→ 退化为问题 42，用哈希表记录上次出现位置
+2. 如何同时满足 abs(i-j) <= k 和 abs(nums[i]-nums[j]) <= t？→ 桶排序思想（Contains Duplicate III）
+
+---
+
+## 44. 最长公共前缀（Trie 树版本）⭐⭐
+
+**LeetCode 14 | Easy | 字符串 | Trie**
+
+### 题目描述
+
+编写一个函数来查找字符串数组中的最长公共前缀。如果不存在公共前缀，返回空字符串 ""。
+
+**示例**：
+```
+输入: strs = ["flower", "flow", "flight"]
+输出: "fl"
+
+输入: strs = ["dog", "racecar", "car"]
+输出: ""
+```
+
+### 思路分析
+
+**方法一：逐字符比较（已有，见问题 2）**
+- 以第一个字符串为基准逐位比较
+- 时间 O(S)，空间 O(1)，S 为所有字符总数
+
+**方法二：排序法**
+- 排序后只需比较首尾两个字符串
+- 时间 O(n log n * m)，m 为字符串最大长度
+
+**方法三：Trie 树（进阶）**
+- 将所有字符串插入 Trie 树
+- 从根节点开始，只要当前节点只有一个子节点且不是单词结尾，就继续向下
+- 路径上的字符即为最长公共前缀
+- 适合多次查询的场景
+- 时间 O(S)，空间 O(S)
+
+### 代码实现（Trie 版本）
+
+**Python**：
+```python
+class TrieNode:
+    def __init__(self):
+        self.children = {}
+        self.count = 0
+
+class Trie:
+    def __init__(self):
+        self.root = TrieNode()
+
+    def insert(self, word: str) -> None:
+        node = self.root
+        for ch in word:
+            if ch not in node.children:
+                node.children[ch] = TrieNode()
+            node = node.children[ch]
+            node.count += 1
+
+def longestCommonPrefix(strs: list[str]) -> str:
+    if not strs:
+        return ""
+    trie = Trie()
+    for s in strs:
+        trie.insert(s)
+    node = trie.root
+    result = []
+    while len(node.children) == 1 and node.count == len(strs):
+        ch = next(iter(node.children))
+        result.append(ch)
+        node = node.children[ch]
+    return "".join(result)
+```
+
+**Java**：
+```java
+class TrieNode {
+    Map<Character, TrieNode> children = new HashMap<>();
+    int count = 0;
+}
+
+public String longestCommonPrefix(String[] strs) {
+    if (strs == null || strs.length == 0) return "";
+    TrieNode root = new TrieNode();
+    for (String s : strs) {
+        TrieNode node = root;
+        for (char c : s.toCharArray()) {
+            node.children.putIfAbsent(c, new TrieNode());
+            node = node.children.get(c);
+            node.count++;
+        }
+    }
+    StringBuilder sb = new StringBuilder();
+    TrieNode node = root;
+    while (node.children.size() == 1 && node.count == strs.length) {
+        char c = node.children.keySet().iterator().next();
+        sb.append(c);
+        node = node.children.get(c);
+    }
+    return sb.toString();
+}
+```
+
+**C++**：
+```cpp
+struct TrieNode {
+    unordered_map<char, TrieNode*> children;
+    int count = 0;
+};
+
+string longestCommonPrefix(vector<string>& strs) {
+    if (strs.empty()) return "";
+    TrieNode* root = new TrieNode();
+    for (const string& s : strs) {
+        TrieNode* node = root;
+        for (char c : s) {
+            if (!node->children.count(c)) {
+                node->children[c] = new TrieNode();
+            }
+            node = node->children[c];
+            node->count++;
+        }
+    }
+    string result;
+    TrieNode* node = root;
+    while (node->children.size() == 1 && node->count == strs.size()) {
+        auto it = node->children.begin();
+        result += it->first;
+        node = it->second;
+    }
+    return result;
+}
+```
+
+### 复杂度
+- 时间：O(S) — S 为所有字符总数（建树 + 遍历）
+- 空间：O(S) — Trie 树节点存储
+
+### 面试追问
+1. Trie 方法相比逐字符比较有什么优势？→ 适合多次查询、支持前缀搜索扩展
+2. 如果字符串数量极大但公共前缀很短？→ 逐字符比较更省空间
+
+---
+
+## 45. 字符串中的第一个唯一字符 ⭐⭐
+
+**LeetCode 387 | Easy | 哈希**
+
+### 题目描述
+
+给定一个字符串 `s`，找到它的第一个不重复的字符，并返回它的索引。如果不存在，返回 -1。
+
+**示例**：
+```
+输入: s = "leetcode"
+输出: 0
+
+输入: s = "loveleetcode"
+输出: 2
+
+输入: s = "aabb"
+输出: -1
+```
+
+### 思路分析
+
+**方法：两次遍历 + 哈希表/数组计数**
+- 第一次遍历：统计每个字符的出现次数
+- 第二次遍历：找到第一个次数为 1 的字符，返回其索引
+- 由于只包含小写字母，可以用长度为 26 的数组代替哈希表，更高效
+- 时间 O(n)，空间 O(1)（26 个字符的常数空间）
+
+### 代码实现
+
+**Python**：
+```python
+def firstUniqChar(s: str) -> int:
+    from collections import Counter
+    count = Counter(s)
+    for i, ch in enumerate(s):
+        if count[ch] == 1:
+            return i
+    return -1
+```
+
+**Java**：
+```java
+public int firstUniqChar(String s) {
+    int[] count = new int[26];
+    for (int i = 0; i < s.length(); i++) {
+        count[s.charAt(i) - 'a']++;
+    }
+    for (int i = 0; i < s.length(); i++) {
+        if (count[s.charAt(i) - 'a'] == 1) {
+            return i;
+        }
+    }
+    return -1;
+}
+```
+
+**C++**：
+```cpp
+int firstUniqChar(string s) {
+    int count[26] = {0};
+    for (char c : s) {
+        count[c - 'a']++;
+    }
+    for (int i = 0; i < s.size(); i++) {
+        if (count[s[i] - 'a'] == 1) {
+            return i;
+        }
+    }
+    return -1;
+}
+```
+
+### 复杂度
+- 时间：O(n) — 两次遍历
+- 空间：O(1) — 26 个字符的计数数组
+
+### 面试追问
+1. 如果字符集扩展到 Unicode？→ 改用哈希表
+2. 能否只遍历一次？→ 用有序哈希表（Python OrderedDict）记录字符和首次出现位置
+
+---
+
+## 46. 反转字符串 ⭐⭐
+
+**LeetCode 344 | Easy | 双指针**
+
+### 题目描述
+
+编写一个函数，其作用是将输入的字符串反转过来。输入字符串以字符数组 `s` 的形式给出。
+
+你必须原地修改输入数组、使用 O(1) 的额外空间解决这一问题。
+
+**示例**：
+```
+输入: s = ["h","e","l","l","o"]
+输出: ["o","l","l","e","h"]
+
+输入: s = ["H","a","n","n","a","h"]
+输出: ["h","a","n","n","a","H"]
+```
+
+### 思路分析
+
+**方法：双指针**
+- 左指针指向开头，右指针指向末尾
+- 交换两个指针指向的字符，然后左指针右移、右指针左移
+- 直到两个指针相遇
+- 时间 O(n)，空间 O(1)
+- ✅ 面试标准答案
+
+### 代码实现
+
+**Python**：
+```python
+def reverseString(s: list[str]) -> None:
+    left, right = 0, len(s) - 1
+    while left < right:
+        s[left], s[right] = s[right], s[left]
+        left += 1
+        right -= 1
+```
+
+**Java**：
+```java
+public void reverseString(char[] s) {
+    int left = 0, right = s.length - 1;
+    while (left < right) {
+        char temp = s[left];
+        s[left] = s[right];
+        s[right] = temp;
+        left++;
+        right--;
+    }
+}
+```
+
+**C++**：
+```cpp
+void reverseString(vector<char>& s) {
+    int left = 0, right = s.size() - 1;
+    while (left < right) {
+        swap(s[left], s[right]);
+        left++;
+        right--;
+    }
+}
+```
+
+### 复杂度
+- 时间：O(n) — n/2 次交换
+- 空间：O(1) — 原地修改
+
+### 面试追问
+1. Python 中 `s[::-1]` 是否满足要求？→ 不满足，创建了新的数组
+2. 如果字符串以链表形式存储？→ 递归反转或迭代反转链表
+
+---
+
+## 47. 反转字符串中的单词 III ⭐⭐
+
+**LeetCode 557 | Easy | 字符串**
+
+### 题目描述
+
+给定一个字符串 `s`，你需要反转字符串中每个单词的字符顺序，同时仍保留空格和单词的初始顺序。
+
+**示例**：
+```
+输入: s = "Let's take LeetCode contest"
+输出: "s'teL ekat edoCteeL tsetnoc"
+
+输入: s = "God Ding"
+输出: "doG gniD"
+```
+
+### 思路分析
+
+**方法一： split + 反转（简洁）**
+- 按空格分割字符串
+- 反转每个单词
+- 用空格重新拼接
+- 时间 O(n)，空间 O(n)
+
+**方法二：双指针（原地）**
+- 用双指针定位每个单词的起止位置
+- 对每个单词内部使用双指针反转
+- 时间 O(n)，空间 O(1)（字符数组级别）
+
+### 代码实现
+
+**Python**：
+```python
+def reverseWords(s: str) -> str:
+    return " ".join(word[::-1] for word in s.split())
+```
+
+**Java**：
+```java
+public String reverseWords(String s) {
+    String[] words = s.split(" ");
+    StringBuilder result = new StringBuilder();
+    for (int i = 0; i < words.length; i++) {
+        if (i > 0) result.append(" ");
+        result.append(new StringBuilder(words[i]).reverse());
+    }
+    return result.toString();
+}
+```
+
+**C++**：
+```cpp
+string reverseWords(string s) {
+    int start = 0;
+    for (int i = 0; i <= s.size(); i++) {
+        if (i == s.size() || s[i] == ' ') {
+            reverse(s.begin() + start, s.begin() + i);
+            start = i + 1;
+        }
+    }
+    return s;
+}
+```
+
+### 复杂度
+- 时间：O(n) — 每个字符访问常数次
+- 空间：O(n) — 存储结果（Python/Java）；O(1)（C++ 原地）
+
+### 面试追问
+1. 如果字符串中有多个连续空格？→ 需要保留原始空格（不能用 split）
+2. 如何在不使用内置 reverse 的情况下实现？→ 双指针逐字符交换
+
+---
+
+## 48. 字符串转换整数 (atoi) ⭐⭐⭐
+
+**LeetCode 8 | Medium | 模拟**
+
+### 题目描述
+
+请你来实现一个 `myAtoi(string s)` 函数，使其能将字符串转换成一个 32 位有符号整数。
+
+算法步骤：
+1. 读入字符串并丢弃无用的前导空格
+2. 检查下一个字符为 `'+'` 还是 `'-'`，读取该字符（如果有）。确定最终结果的符号
+3. 读入下一个字符，直到到达下一个非数字字符或到达输入的结尾
+4. 将前面步骤读入的这些数字转换为整数
+5. 如果整数超过 32 位有符号整数范围 [−2³¹, 2³¹ − 1]，需要截断这个整数
+
+**示例**：
+```
+输入: s = "42"
+输出: 42
+
+输入: s = "   -42"
+输出: -42
+
+输入: s = "4193 with words"
+输出: 4193
+
+输入: s = "words and 987"
+输出: 0
+```
+
+### 思路分析
+
+**方法：状态机模拟**
+- 按步骤依次处理：跳过空格 → 判断符号 → 读取数字 → 处理溢出
+- 溢出判断：在累加前检查 `result > (INT_MAX - digit) / 10`
+- 非数字字符直接停止
+- 时间 O(n)，空间 O(1)
+
+### 代码实现
+
+**Python**：
+```python
+def myAtoi(s: str) -> int:
+    s = s.lstrip()
+    if not s:
+        return 0
+    sign = 1
+    i = 0
+    if s[0] in '+-':
+        sign = -1 if s[0] == '-' else 1
+        i = 1
+    result = 0
+    while i < len(s) and s[i].isdigit():
+        digit = int(s[i])
+        # 溢出检查
+        if result > (2**31 - 1 - digit) // 10:
+            return 2**31 - 1 if sign == 1 else -2**31
+        result = result * 10 + digit
+        i += 1
+    return sign * result
+```
+
+**Java**：
+```java
+public int myAtoi(String s) {
+    s = s.trim();
+    if (s.isEmpty()) return 0;
+    int i = 0, sign = 1, n = s.length();
+    long result = 0;
+    if (s.charAt(0) == '+' || s.charAt(0) == '-') {
+        sign = (s.charAt(0) == '-') ? -1 : 1;
+        i++;
+    }
+    while (i < n && Character.isDigit(s.charAt(i))) {
+        int digit = s.charAt(i) - '0';
+        result = result * 10 + digit;
+        if (sign == 1 && result > Integer.MAX_VALUE) return Integer.MAX_VALUE;
+        if (sign == -1 && -result < Integer.MIN_VALUE) return Integer.MIN_VALUE;
+        i++;
+    }
+    return (int) (sign * result);
+}
+```
+
+**C++**：
+```cpp
+int myAtoi(string s) {
+    int i = 0, n = s.size(), sign = 1;
+    long result = 0;
+    while (i < n && s[i] == ' ') i++;
+    if (i < n && (s[i] == '+' || s[i] == '-')) {
+        sign = (s[i] == '-') ? -1 : 1;
+        i++;
+    }
+    while (i < n && isdigit(s[i])) {
+        result = result * 10 + (s[i] - '0');
+        if (sign == 1 && result > INT_MAX) return INT_MAX;
+        if (sign == -1 && -result < INT_MIN) return INT_MIN;
+        i++;
+    }
+    return sign * result;
+}
+```
+
+### 复杂度
+- 时间：O(n) — 一次遍历
+- 空间：O(1) — 常数变量
+
+### 面试追问
+1. 如何处理溢出？→ 用 long 暂存，或在累加前预判
+2. 如果输入包含浮点数格式？→ 遇到小数点停止
+3. 状态机有几种状态？→ 4 种：初始/空格 → 符号 → 数字 → 结束
+
+---
+
+## 49. 字符串压缩 ⭐⭐
+
+**LeetCode 面试题 01.06 | Easy | 字符串**
+
+### 题目描述
+
+字符串压缩。利用字符重复出现的次数，实现基本的字符串压缩功能。例如，字符串 `aabcccccaaa` 会变为 `a2b1c5a3`。若"压缩"后的字符串没有变短，则返回原先的字符串。
+
+**示例**：
+```
+输入: "aabcccccaaa"
+输出: "a2b1c5a3"
+
+输入: "abbccd"
+输出: "abbccd"
+解释: "abbccd" 压缩后为 "a1b2c2d1"，比原字符串长度更长。
+```
+
+### 思路分析
+
+**方法：单次遍历计数**
+- 遍历字符串，统计连续相同字符的个数
+- 遇到不同字符时，将前一个字符和计数追加到结果中
+- 最后比较压缩后和原字符串的长度，返回较短的
+- 注意：在 Java/C++ 中使用 StringBuilder/StringBuffer 避免频繁字符串拼接
+- 时间 O(n)，空间 O(n)
+
+### 代码实现
+
+**Python**：
+```python
+def compressString(s: str) -> str:
+    if not s:
+        return ""
+    result = []
+    count = 1
+    for i in range(1, len(s)):
+        if s[i] == s[i - 1]:
+            count += 1
+        else:
+            result.append(s[i - 1] + str(count))
+            count = 1
+    result.append(s[-1] + str(count))
+    compressed = "".join(result)
+    return compressed if len(compressed) < len(s) else s
+```
+
+**Java**：
+```java
+public String compressString(String s) {
+    if (s == null || s.isEmpty()) return s;
+    StringBuilder sb = new StringBuilder();
+    int count = 1;
+    for (int i = 1; i < s.length(); i++) {
+        if (s.charAt(i) == s.charAt(i - 1)) {
+            count++;
+        } else {
+            sb.append(s.charAt(i - 1)).append(count);
+            count = 1;
+        }
+    }
+    sb.append(s.charAt(s.length() - 1)).append(count);
+    return sb.length() < s.length() ? sb.toString() : s;
+}
+```
+
+**C++**：
+```cpp
+string compressString(string s) {
+    if (s.empty()) return s;
+    string result;
+    int count = 1;
+    for (int i = 1; i < s.size(); i++) {
+        if (s[i] == s[i - 1]) {
+            count++;
+        } else {
+            result += s[i - 1] + to_string(count);
+            count = 1;
+        }
+    }
+    result += s.back() + to_string(count);
+    return result.size() < s.size() ? result : s;
+}
+```
+
+### 复杂度
+- 时间：O(n) — 一次遍历
+- 空间：O(n) — 存储压缩结果
+
+### 面试追问
+1. 如果字符重复次数超过 9？→ 正常追加多位数字（如 `a12`）
+2. 如果要求原地压缩？→ 使用双指针，但需要处理数字可能比原字符长的情况
+
+---
+
+## 50. 最大子数组（分治版本）⭐⭐
+
+**LeetCode 53 | Easy | 分治**
+
+### 题目描述
+
+给你一个整数数组 `nums`，请你找出一个具有最大和的连续子数组（子数组最少包含一个元素），返回其最大和。
+
+**示例**：
+```
+输入: nums = [-2,1,-3,4,-1,2,1,-5,4]
+输出: 6
+解释: 连续子数组 [4,-1,2,1] 的和最大，为 6。
+
+输入: nums = [1]
+输出: 1
+```
+
+### 思路分析
+
+**方法一：Kadane 算法（已有，见原问题）**
+- 动态规划思想，维护当前子数组和
+- 时间 O(n)，空间 O(1)
+
+**方法二：分治法（进阶）**
+- 将数组从中间分为左右两半
+- 最大子数组和只可能出现在三个位置：
+  1. 完全在左半部分 → 递归求解
+  2. 完全在右半部分 → 递归求解
+  3. 跨越中点 → 从中点向左/右分别求最大和，然后相加
+- 返回三者中的最大值
+- 时间 O(n log n)，空间 O(log n)（递归栈）
+- 适合并行计算和扩展问题
+
+### 代码实现（分治版本）
+
+**Python**：
+```python
+def maxSubArray(nums: list[int]) -> int:
+    def divide_conquer(left: int, right: int) -> int:
+        if left == right:
+            return nums[left]
+        mid = (left + right) // 2
+        # 左半部分最大和
+        left_max = divide_conquer(left, mid)
+        # 右半部分最大和
+        right_max = divide_conquer(mid + 1, right)
+        # 跨越中点的最大和
+        left_sum = float('-inf')
+        current = 0
+        for i in range(mid, left - 1, -1):
+            current += nums[i]
+            left_sum = max(left_sum, current)
+        right_sum = float('-inf')
+        current = 0
+        for i in range(mid + 1, right + 1):
+            current += nums[i]
+            right_sum = max(right_sum, current)
+        cross_max = left_sum + right_sum
+        return max(left_max, right_max, cross_max)
+
+    return divide_conquer(0, len(nums) - 1)
+```
+
+**Java**：
+```java
+public int maxSubArray(int[] nums) {
+    return divideConquer(nums, 0, nums.length - 1);
+}
+
+private int divideConquer(int[] nums, int left, int right) {
+    if (left == right) return nums[left];
+    int mid = (left + right) / 2;
+    int leftMax = divideConquer(nums, left, mid);
+    int rightMax = divideConquer(nums, mid + 1, right);
+    int leftSum = Integer.MIN_VALUE, sum = 0;
+    for (int i = mid; i >= left; i--) {
+        sum += nums[i];
+        leftSum = Math.max(leftSum, sum);
+    }
+    int rightSum = Integer.MIN_VALUE;
+    sum = 0;
+    for (int i = mid + 1; i <= right; i++) {
+        sum += nums[i];
+        rightSum = Math.max(rightSum, sum);
+    }
+    int crossMax = leftSum + rightSum;
+    return Math.max(crossMax, Math.max(leftMax, rightMax));
+}
+```
+
+**C++**：
+```cpp
+int maxSubArray(vector<int>& nums) {
+    function<int(int, int)> divideConquer = [&](int left, int right) -> int {
+        if (left == right) return nums[left];
+        int mid = left + (right - left) / 2;
+        int leftMax = divideConquer(left, mid);
+        int rightMax = divideConquer(mid + 1, right);
+        int leftSum = INT_MIN, sum = 0;
+        for (int i = mid; i >= left; i--) {
+            sum += nums[i];
+            leftSum = max(leftSum, sum);
+        }
+        int rightSum = INT_MIN;
+        sum = 0;
+        for (int i = mid + 1; i <= right; i++) {
+            sum += nums[i];
+            rightSum = max(rightSum, sum);
+        }
+        int crossMax = leftSum + rightSum;
+        return max(crossMax, max(leftMax, rightMax));
+    };
+    return divideConquer(0, nums.size() - 1);
+}
+```
+
+### 复杂度
+- 时间：O(n log n) — 递归树深度 log n，每层 O(n)
+- 空间：O(log n) — 递归调用栈
+
+### 面试追问
+1. 分治 vs Kadane，哪个更好？→ Kadane 更优（O(n)），但分治有扩展价值
+2. 分治法可以扩展到二维最大子矩阵问题
+3. 如何同时返回最大子数组的起止索引？→ 在分治时记录跨越中点的最大和的起止位置
+
+---
